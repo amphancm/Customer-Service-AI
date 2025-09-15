@@ -9,7 +9,7 @@ def run(playwright):
     # Navigate to the login page and log in
     page.goto("http://localhost:5173/login")
     page.get_by_placeholder("Enter your username").fill("admin")
-    page.get_by_placeholder("Enter your password").fill("password")
+    page.get_by_placeholder("Enter your password").fill("admin")
     page.get_by_role("button", name="Login").click()
 
     # Wait for navigation to the home page
@@ -43,10 +43,21 @@ def run(playwright):
 
     # Verify Ollama models
     page.get_by_text("Local Model").click()
-    expect(page.get_by_label("Model Name")).to_contain_text("llama3:8b")
+    expect(page.get_by_label("Model Name")).to_contain_text("tinyllama")
 
-    # Take a screenshot of the settings page
-    page.screenshot(path="jules-scratch/verification/settings_page.png")
+    # Select a local model and save
+    page.get_by_label("Model Name").select_option("tinyllama:latest")
+    page.get_by_role("button", name="Save").click()
+
+    # Navigate back to the home page and send a message
+    page.goto("http://localhost:5173/")
+    page.get_by_placeholder("Send a message...").fill("Hello")
+    page.get_by_role("button", name="send").click()
+
+    # Wait for the response and take a screenshot
+    time.sleep(5)
+    page.screenshot(path="jules-scratch/verification/chat_with_local_model.png")
+
 
     browser.close()
 

@@ -871,9 +871,7 @@ def resetFBMessage(data):
 
 def get_ollama_models():
     try:
-        config = get_config()
-        domainname = config.get("domainname", "")
-        response = requests.get(f"{domainname}/api/tags")
+        response = requests.get("http://ollama:11434/api/tags")
         response.raise_for_status()
         return jsonify(response.json())
     except requests.exceptions.RequestException as e:

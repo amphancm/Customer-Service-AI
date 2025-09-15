@@ -285,7 +285,7 @@ def compute_model(query, arr_history):
         try:
             logger.info("Sending request Local LLM")
             response = requests.post(
-                f"{domainname}/api/chat",
+                "http://ollama:11434/api/chat",
                 json={
                     "model": modelname if modelname else "llama2",
                     "messages": prompt,
