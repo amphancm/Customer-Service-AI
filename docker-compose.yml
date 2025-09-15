@@ -20,12 +20,14 @@ services:
           echo "Waiting for Ollama server..."; sleep 1; \
         done && \
         echo "Ollama server is up. Pulling models..." && \
-        ollama pull tinyllama && \
+        ollama pull tinyllama:latest && \
         ollama pull gemma2:2b && \
+        ollama pull llama3:8b && \
+        ollama pull gemma:7b && \
+        ollama pull mistral:7b && \
         echo "Models pulled successfully. Tailing logs..." && \
         tail -f /dev/null
-    
-  
+
   flask:
     container_name: backend
     build: ./openthairag
@@ -60,7 +62,7 @@ services:
     environment:
       - CHOKIDAR_USEPOLLING=true
       - VITE_API_BASE_URL=http://203.154.130.141:5500
-      - VITE_OLLAMA_HOST=http://203.154.130.141:11434/v1
+      - VITE_OLLAMA_HOST=http://ollama:11434
     depends_on:
       milvus:
         condition: service_started

@@ -264,8 +264,10 @@ def compute_model(query, arr_history):
             'role':'user', 
             'content': f"<database_context>Empty</database_context>"
         })    
-    
+    print("Configs ", configs)
     print("Prompt ", prompt)
+    OLLAMA_HOST = os.getenv("OLLAMA_HOST", "http://localhost:11434")
+    print("OLLAMA_HOST ", OLLAMA_HOST)
     if isServer:
         try:
             logger.info("Sending request to Together API")
@@ -277,7 +279,7 @@ def compute_model(query, arr_history):
                 max_tokens=2048,
                 stream=False
             )
-            return {"content": response.choices[0].message.content}
+            return response.choices[0].message.content
         except Exception as e:
             logger.error(f"Error during Together API call: {e}")
             return {"content": "Together API error: " + str(e)}
@@ -285,7 +287,7 @@ def compute_model(query, arr_history):
         try:
             logger.info("Sending request Local LLM")
             response = requests.post(
-                "http://ollama:11434/api/chat",
+                OLLAMA_HOST,
                 json={
                     "model": modelname if modelname else "llama2",
                     "messages": prompt,
@@ -297,7 +299,7 @@ def compute_model(query, arr_history):
                 }
             )
             response.raise_for_status()
-            return {"content": response.json()["message"]["content"]}
+            return response.json()["message"]["content"]
         except requests.exceptions.RequestException as e:
             logger.error(f"Error during local LLM call: {e}")
             return {"content": "Local LLM error: " + str(e)}
