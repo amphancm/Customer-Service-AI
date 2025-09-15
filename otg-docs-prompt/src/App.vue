@@ -81,9 +81,11 @@ async function logout() {
     </div>
     <div v-else class="flex min-h-screen">
       <!-- Sidebar -->
-      <div v-show="isSidebarOpen"
-        class="flex-none min-h-screen customLight w-[250px] shadow-lg transition-all duration-300 relative bg-[#F2F2F2]">
-        <div class="flex flex-col h-screen py-6 ">
+      <div :class="['flex-none', 'min-h-screen', 'customLight', 'shadow-lg', 'transition-all', 'duration-300', 'bg-[#F2F2F2]', 'md:relative', 'fixed', 'z-20', isSidebarOpen ? 'w-[250px]' : 'w-0', 'md:w-[250px]']">
+        <div v-show="isSidebarOpen" class="flex flex-col h-screen py-6 ">
+          <button @click="toggleSidebar" class="md:hidden absolute top-4 right-4">
+            <Icon icon="mdi:close" width="24" height="24" />
+          </button>
           <h3
             class="flex justify-center items-center font-Promt text-2xl transition-transform duration-200 hover:scale-105">
             <img src="@/assets/icons/Rectangle 3466563.png" class="mr-2" width="50" height="50" alt="Documents" />
@@ -220,6 +222,11 @@ async function logout() {
       </div>
 
       <div class="flex-auto bg-custombodyLight ">
+        <div class="md:hidden p-4">
+          <button @click="toggleSidebar">
+            <Icon icon="mdi:menu" width="24" height="24" />
+          </button>
+        </div>
         <RouterView />
       </div>
     </div>

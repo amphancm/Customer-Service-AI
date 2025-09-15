@@ -344,7 +344,11 @@ const apiModelOptions = computed(() => {
   if (selectedApiDomain.value === 'https://api.together.xyz/v1') {
     return [
       'Qwen/Qwen2.5-72B-Instruct-Turbo',
-      'ngamthip98/lora-datasetv02-Llama-3.1-8B-customer-service-chatbot'
+      'ngamthip98/lora-datasetv02-Llama-3.1-8B-customer-service-chatbot',
+      'amphancm/Qwen2.5-14B-Instruct-test1_8b-1d3d9efd',
+      'amphancm/Qwen2.5-instruct-14B-Finetuned-DatasetV0.3-FullKB',
+      'amphancm/Meta-Llama-3.1-8B-Instruct-Reference-finetune-datasetV0.2-14f87a30',
+      'amphancm/Llama3.1-instruct-8B-Finetuned-DatasetV0.3-FullKB'
     ]
   } else if (selectedApiDomain.value === 'https://openrouter.ai/api/v1') {
     return [
@@ -368,6 +372,9 @@ const apiDomains = ref([
 
 const localModelOptions = ref([
   'Select Model Name',
+  'llama3:8b',
+  'gemma:7b',
+  'mistral:7b',
   'tinyllama:latest',
   'gemma2:2b'
 ])
@@ -453,7 +460,22 @@ onMounted(async () => {
   await settingStore.fetchSettings()
   if (settingStore.Settings.server?.enabled) currentTab.value = 'api'
   else if (settingStore.Settings.local?.enabled) currentTab.value = 'local'
+  await fetchOllamaModels()
 })
+
+async function fetchOllamaModels() {
+  try {
+    const response = await fetch('/api/ollama_models')
+    if (!response.ok) {
+      throw new Error('Failed to fetch Ollama models')
+    }
+    const data = await response.json()
+    localModelOptions.value = ['Select Model Name', ...data.models.map(m => m.name)]
+  } catch (error) {
+    console.error('Error fetching Ollama models:', error)
+    // Keep the default options as a fallback
+  }
+}
 
 function openModal() {
   isSuccess.value = true

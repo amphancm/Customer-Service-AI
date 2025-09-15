@@ -22,33 +22,34 @@ from controllers.chat_controller import message_submit_initial
 from controllers.chat_controller import callback
 from controllers.chat_controller import line_callback
 # from controllers.chat_controller import sending_fb_assistant 
-# from controllers.chat_controller import fb_callback_post
-# from controllers.chat_controller import fb_callback_get
-# from controllers.chat_controller import fbshortpollingMessage
+from controllers.chat_controller import fb_callback_post
+from controllers.chat_controller import fb_callback_get
+from controllers.chat_controller import fbshortpollingMessage
 from controllers.chat_controller import shortpollingMessage
-# from controllers.chat_controller import resetFBMessage
+from controllers.chat_controller import resetFBMessage
 from controllers.chat_controller import resetLineMessage
+from controllers.chat_controller import get_ollama_models
 
 
 chat_bp = Blueprint("chat", __name__)
 
-# @chat_bp.route("/room_fb_option", methods=['GET','PATCH'])
-# @jwt_required()
-# def room_fb_option_route():
-#     if request.method == 'GET':
-#         return room_fb_option_get()
-#     elif request.method == 'PATCH':
-#         return room_fb_option_patch(request.json)
+@chat_bp.route("/room_fb_option", methods=['GET','PATCH'])
+@jwt_required()
+def room_fb_option_route():
+    if request.method == 'GET':
+        return room_fb_option_get()
+    elif request.method == 'PATCH':
+        return room_fb_option_patch(request.json)
 
-# @chat_bp.route("/room_fb_option/<id>", methods=['GET', 'DELETE', 'PATCH'])
-# @jwt_required()
-# def room_fb_option_by_id_route(id):
-#     if request.method == 'GET':
-#         return room_fb_option_by_id_get(id)
-#     elif request.method == 'PATCH':
-#         return room_fb_option_by_id_patch(request.json,id)
-#     elif request.method == 'DELETE':
-#         return room_fb_option_by_id_delete(id)
+@chat_bp.route("/room_fb_option/<id>", methods=['GET', 'DELETE', 'PATCH'])
+@jwt_required()
+def room_fb_option_by_id_route(id):
+    if request.method == 'GET':
+        return room_fb_option_by_id_get(id)
+    elif request.method == 'PATCH':
+        return room_fb_option_by_id_patch(request.json,id)
+    elif request.method == 'DELETE':
+        return room_fb_option_by_id_delete(id)
 
 @chat_bp.route("/room_line_option", methods=['GET','PATCH'])
 @jwt_required()
@@ -101,10 +102,10 @@ def system_history_route():
 def sending_line_assistant_route():
     return sending_line_assistant(request.json)
 
-# @chat_bp.route("/sending_fb_assistant", methods=['POST'])
-# @jwt_required()
-# def sending_fb_assistant_route():
-#     return sending_fb_assistant(request.json)
+@chat_bp.route("/sending_fb_assistant", methods=['POST'])
+@jwt_required()
+def sending_fb_assistant_route():
+    return sending_fb_assistant(request.json)
 
 @chat_bp.route("/message_submit_initial/", methods=['POST','GET'])
 @jwt_required()
@@ -119,18 +120,18 @@ def callback_route():
 def line_callback_route():
     return line_callback(request.json)
 
-# @chat_bp.route("/fb_callback", methods=['POST', 'GET'])
-# def fb_callback_route():
-#     if request.method == 'POST':
-#         return fb_callback_post(request.json)
-#     if request.method == 'GET':
-#         return fb_callback_get(request.args)
+@chat_bp.route("/fb_callback", methods=['POST', 'GET'])
+def fb_callback_route():
+    if request.method == 'POST':
+        return fb_callback_post(request.json)
+    if request.method == 'GET':
+        return fb_callback_get(request.args)
     
 
-# @chat_bp.route("/fb_short_polling_message", methods=['GET'])
-# def fb_short_polling_message_route():
-#     if request.method == 'GET':
-#         return fbshortpollingMessage()
+@chat_bp.route("/fb_short_polling_message", methods=['GET'])
+def fb_short_polling_message_route():
+    if request.method == 'GET':
+        return fbshortpollingMessage()
 
 @chat_bp.route("/short_polling_message", methods=['GET'])
 def short_polling_message_route():
@@ -141,7 +142,11 @@ def short_polling_message_route():
 def reset_line_message():
     return resetLineMessage(request.json)
 
-# @chat_bp.route('/reset_fb_tempMessage', methods=['POST'])
-# def reset_fb_message():
-#     return resetFBMessage(request.json)
+@chat_bp.route('/reset_fb_tempMessage', methods=['POST'])
+def reset_fb_message():
+    return resetFBMessage(request.json)
+
+@chat_bp.route('/ollama_models', methods=['GET'])
+def ollama_models_route():
+    return get_ollama_models()
     

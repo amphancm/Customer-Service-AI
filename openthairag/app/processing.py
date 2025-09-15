@@ -271,31 +271,36 @@ def compute_model(query, arr_history):
             logger.info("Sending request to Together API")
             client = Together(api_key=apikey)
             response = client.chat.completions.create(
-                model=modelname if modelname else "Qwen/Qwen2.5-72B-Instruct-Turbo",
+                model=modelname,
                 messages=prompt,
                 temperature=temp,
                 max_tokens=2048,
                 stream=False
             )
-            return response.choices[0].message.content
+            return {"content": response.choices[0].message.content}
         except Exception as e:
             logger.error(f"Error during Together API call: {e}")
             return {"content": "Together API error: " + str(e)}
     elif isLocal:
         try:
             logger.info("Sending request Local LLM")
-            client = Together(api_key=apikey)
-            response = client.chat.completions.create(
-                model=modelname if modelname else "Qwen/Qwen2.5-72B-Instruct-Turbo",
-                messages=prompt,
-                temperature=temp,
-                max_tokens=2048,
-                stream=False
+            response = requests.post(
+                f"{domainname}/api/chat",
+                json={
+                    "model": modelname if modelname else "llama2",
+                    "messages": prompt,
+                    "stream": False,
+                    "temperature": temp,
+                },
+                headers={
+                    "Content-Type": "application/json"
+                }
             )
-            return response.choices[0].message.content
-        except Exception as e:
-            logger.error(f"Error during Together API call: {e}")
-            return {"content": "Together API error: " + str(e)}
+            response.raise_for_status()
+            return {"content": response.json()["message"]["content"]}
+        except requests.exceptions.RequestException as e:
+            logger.error(f"Error during local LLM call: {e}")
+            return {"content": "Local LLM error: " + str(e)}
     else:
         logger.error("No valid model configuration found.")
     return {"content": "No valid model configuration found."}

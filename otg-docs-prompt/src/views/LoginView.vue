@@ -95,7 +95,6 @@ onMounted(() => {
   }
 });
 const handleLogin = async () => {
-  localStorage.removeItem("token")
   await authenticationStore.login({
     username: username.value,
     password: password.value,
@@ -106,9 +105,7 @@ const handleLogin = async () => {
   console.log(token.value);
   if (token.value) {
     await authenticationStore.getProfile();
-    location.reload();
-    //
-
+    router.push({ path: "/" }).catch((err) => console.error(err));
   } else {
     // If token does not exist, log an error or redirect to login
     console.error("Token is missing in localStorage.");

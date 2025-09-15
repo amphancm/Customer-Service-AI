@@ -472,249 +472,249 @@ def line_callback(data):    # use this  route chat/line_callback
     
     return 'OK'
 
-# def fb_callback_get(args):
-#     setting = mongo.setting.find_one()
-#     if args.get("hub.mode") == "subscribe" and args.get("hub.challenge"):
-#         if not args.get("hub.verify_token") == setting['facebook_verify_password']:
-#             return "Verification token missmatch", 403
-#         return args['hub.challenge'], 200
-#     return "Hello world", 200
+def fb_callback_get(args):
+    setting = mongo.setting.find_one()
+    if args.get("hub.mode") == "subscribe" and args.get("hub.challenge"):
+        if not args.get("hub.verify_token") == setting['facebook_verify_password']:
+            return "Verification token missmatch", 403
+        return args['hub.challenge'], 200
+    return "Hello world", 200
     
-# def fb_callback_post(data):
-#     systemPrompt = mongo.systemPrompt.find_one()
-#     setting = mongo.setting.find_one()
+def fb_callback_post(data):
+    systemPrompt = mongo.systemPrompt.find_one()
+    setting = mongo.setting.find_one()
 
-#     if setting['line_activate'] == False:
-#         return 'OK'
+    if setting['line_activate'] == False:
+        return 'OK'
 
-#     arr_history = []
-#     # print(f"data respona : {data}")
+    arr_history = []
+    # print(f"data respona : {data}")
 
-#     if 'message' not in data['entry'][0]['messaging'][0]:
-#         return 'OK'
-#     message = data['entry'][0]['messaging'][0]['message']
-#     sender_id = data['entry'][0]['messaging'][0]['sender']['id']
-#     query = message
+    if 'message' not in data['entry'][0]['messaging'][0]:
+        return 'OK'
+    message = data['entry'][0]['messaging'][0]['message']
+    sender_id = data['entry'][0]['messaging'][0]['sender']['id']
+    query = message
 
-#     data = mongo.fbMessage.find({'fb_ids':sender_id})
-#     for ars in data:
-#         for mes in ars['message']:
-#             print(f'mes : {mes['mid']} {query['mid']} {mes['mid'] == query['mid']}')
-#             if mes['mid'] == query['mid']:
-#                 return 'OK'
+    data = mongo.fbMessage.find({'fb_ids':sender_id})
+    for ars in data:
+        for mes in ars['message']:
+            print(f'mes : {mes['mid']} {query['mid']} {mes['mid'] == query['mid']}')
+            if mes['mid'] == query['mid']:
+                return 'OK'
 
-#             arr_history.append({
-#                 'role': mes['role'],
-#                 'content': mes['content'],
-#             })
+            arr_history.append({
+                'role': mes['role'],
+                'content': mes['content'],
+            })
 
-#     mongo.fbTempMessage.find_one({})
+    mongo.fbTempMessage.find_one({})
 
-#     # print("system_prompt : ",systemPrompt)
-#     # print("setting : ",setting)
-#     # print("sender_id : ",sender_id)
+    # print("system_prompt : ",systemPrompt)
+    # print("setting : ",setting)
+    # print("sender_id : ",sender_id)
 
-#     API = "https://graph.facebook.com/v13.0/me/messages?access_token="+setting['facebook_token']
-#     API_PROFILE = "https://graph.facebook.com/"+sender_id+"?fields=first_name,last_name,profile_pic&access_token="+setting['facebook_token']
+    API = "https://graph.facebook.com/v13.0/me/messages?access_token="+setting['facebook_token']
+    API_PROFILE = "https://graph.facebook.com/"+sender_id+"?fields=first_name,last_name,profile_pic&access_token="+setting['facebook_token']
 
-#     if 'content' in systemPrompt:
-#         system_prompt = systemPrompt['content']
-#     else:
-#         system_prompt = ''
+    if 'content' in systemPrompt:
+        system_prompt = systemPrompt['content']
+    else:
+        system_prompt = ''
 
-#     if 'temperature' in systemPrompt:
-#         temperature = systemPrompt['temperature']
-#     else:
-#         temperature = 0.4
+    if 'temperature' in systemPrompt:
+        temperature = systemPrompt['temperature']
+    else:
+        temperature = 0.4
 
-#     if 'greeting' in systemPrompt:
-#         greeting = systemPrompt['greeting']
-#     else:
-#         greeting = None
+    if 'greeting' in systemPrompt:
+        greeting = systemPrompt['greeting']
+    else:
+        greeting = None
 
-#     checkStatus = mongo.fbMessage.find_one({
-#         'fb_ids':sender_id
-#     })
+    checkStatus = mongo.fbMessage.find_one({
+        'fb_ids':sender_id
+    })
 
-#     # logger.info(f"checkStatus {checkStatus}")
+    # logger.info(f"checkStatus {checkStatus}")
 
-#     if checkStatus and not checkStatus['chatOption']['botToggle']:
-#         text = message
+    if checkStatus and not checkStatus['chatOption']['botToggle']:
+        text = message
         
-#         mongo.fbTempMessage.insert_one({
-#             'message':{
-#                 'role': 'user',
-#                 'user': sender_id,
-#                 'content': query['text'],
-#                 'mid': query['mid'],
-#                 'timestamp': datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
-#             },
-#             'fb_ids':sender_id
-#         })
+        mongo.fbTempMessage.insert_one({
+            'message':{
+                'role': 'user',
+                'user': sender_id,
+                'content': query['text'],
+                'mid': query['mid'],
+                'timestamp': datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+            },
+            'fb_ids':sender_id
+        })
 
-#         mongo.fbMessage.update_one({
-#             'fb_ids':sender_id
-#         },
-#         {
-#             '$push': {
-#                 "message": {
-#                     '$each': [{
-#                         'role': 'user',
-#                         'user': sender_id,
-#                         'content': query['text'],
-#                         'mid': query['mid'],
-#                         'timestamp': datetime.datetime.now()
-#                     }]
-#                 }
-#             }
-#         })
-#     else:
+        mongo.fbMessage.update_one({
+            'fb_ids':sender_id
+        },
+        {
+            '$push': {
+                "message": {
+                    '$each': [{
+                        'role': 'user',
+                        'user': sender_id,
+                        'content': query['text'],
+                        'mid': query['mid'],
+                        'timestamp': datetime.datetime.now()
+                    }]
+                }
+            }
+        })
+    else:
 
-#         if checkStatus:
-#             if 'systemPrompt' in checkStatus['chatOption']:
-#                 system_prompt = checkStatus['chatOption']['systemPrompt']
-#             else:
-#                 system_prompt = ''
+        if checkStatus:
+            if 'systemPrompt' in checkStatus['chatOption']:
+                system_prompt = checkStatus['chatOption']['systemPrompt']
+            else:
+                system_prompt = ''
 
-#             if 'temperature' in checkStatus['chatOption']:
-#                 temperature = checkStatus['chatOption']['temperature']
-#             else:
-#                 temperature = 0.4
+            if 'temperature' in checkStatus['chatOption']:
+                temperature = checkStatus['chatOption']['temperature']
+            else:
+                temperature = 0.4
 
-#             if 'greeting' in checkStatus['chatOption']:
-#                 greeting = checkStatus['chatOption']['greeting']
-#             else:
-#                 greeting = None
+            if 'greeting' in checkStatus['chatOption']:
+                greeting = checkStatus['chatOption']['greeting']
+            else:
+                greeting = None
 
         
         
 
-#         datacount = mongo.fbMessage.count_documents({'fb_ids':sender_id})
+        datacount = mongo.fbMessage.count_documents({'fb_ids':sender_id})
 
-#         res =  requests.get(API_PROFILE).json()
+        res =  requests.get(API_PROFILE).json()
 
-#         mongo.fbTempMessage.insert_one({
-#             'message':{
-#                 'role': 'user',
-#                 'user': sender_id,
-#                 'content': query['text'],
-#                 'mid': query['mid'],
-#                 'timestamp': datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
-#             },
-#             'fb_ids':sender_id
-#         })
+        mongo.fbTempMessage.insert_one({
+            'message':{
+                'role': 'user',
+                'user': sender_id,
+                'content': query['text'],
+                'mid': query['mid'],
+                'timestamp': datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+            },
+            'fb_ids':sender_id
+        })
 
-#         if datacount == 0:
-#             mongo.fbMessage.insert_one({
-#                 'sender':{
-#                     'displayName':res['first_name']+' '+res['last_name'],
-#                     'pictureUrl':res['profile_pic'],
-#                     'userId':sender_id,
-#                 },
-#                 'chatOption': {
-#                     'systemPrompt': system_prompt,
-#                     'temperature': temperature,
-#                     'botToggle': True,
-#                 },
-#                 'message':[
-#                     {
-#                         'role': 'user',
-#                         'mid': query['mid'],
-#                         'user': sender_id,
-#                         'content': query['text'],
-#                         'timestamp': datetime.datetime.now()
-#                     },
-#                 ],
-#                 'fb_ids':sender_id
+        if datacount == 0:
+            mongo.fbMessage.insert_one({
+                'sender':{
+                    'displayName':res['first_name']+' '+res['last_name'],
+                    'pictureUrl':res['profile_pic'],
+                    'userId':sender_id,
+                },
+                'chatOption': {
+                    'systemPrompt': system_prompt,
+                    'temperature': temperature,
+                    'botToggle': True,
+                },
+                'message':[
+                    {
+                        'role': 'user',
+                        'mid': query['mid'],
+                        'user': sender_id,
+                        'content': query['text'],
+                        'timestamp': datetime.datetime.now()
+                    },
+                ],
+                'fb_ids':sender_id
                 
-#             })
-#         else:
-#             # print(f"mama gonegone : {query}")
-#             mongo.fbMessage.update_one({
-#                 'fb_ids':sender_id
-#             },
-#             {
-#                 '$push': {
-#                     "message": {
-#                         '$each': [{
-#                             'role': 'user',
-#                             'mid': query['mid'],
-#                             'user': sender_id,
-#                             'content': query['text'],
-#                             'timestamp': datetime.datetime.now()
-#                         }]
-#                     }
-#                 }
-#             })
+            })
+        else:
+            # print(f"mama gonegone : {query}")
+            mongo.fbMessage.update_one({
+                'fb_ids':sender_id
+            },
+            {
+                '$push': {
+                    "message": {
+                        '$each': [{
+                            'role': 'user',
+                            'mid': query['mid'],
+                            'user': sender_id,
+                            'content': query['text'],
+                            'timestamp': datetime.datetime.now()
+                        }]
+                    }
+                }
+            })
 
-#         otg = compute_model(
-#             query['text'],
-#             arr_history,
-#             system_prompt if system_prompt else '',
-#             temperature if temperature else 0.4,
-#         )
+        otg = compute_model(
+            query['text'],
+            arr_history,
+            system_prompt if system_prompt else '',
+            temperature if temperature else 0.4,
+        )
 
-#         mongo.fbMessage.update_one({
-#             'fb_ids':sender_id
-#         },
-#         {
-#             '$push': {
-#                 "message": {
-#                     '$each': [{
-#                         'role': 'assistant',
-#                         'user': sender_id,
-#                         'mid': None,
-#                         'content': otg.content.replace("\\n", "\n"),
-#                         'timestamp': datetime.datetime.now()
-#                     }]
-#                 }
-#             }
-#         })
+        mongo.fbMessage.update_one({
+            'fb_ids':sender_id
+        },
+        {
+            '$push': {
+                "message": {
+                    '$each': [{
+                        'role': 'assistant',
+                        'user': sender_id,
+                        'mid': None,
+                        'content': otg.content.replace("\\n", "\n"),
+                        'timestamp': datetime.datetime.now()
+                    }]
+                }
+            }
+        })
             
-#         mongo.fbTempMessage.insert_one({
-#             'message':{
-#                 'role': 'assistant',
-#                 'user': 0,
-#                 'content': otg.content.replace("\\n", "\n"),
-#                 'timestamp': datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
-#             },
-#             'fb_ids':sender_id
-#         })
+        mongo.fbTempMessage.insert_one({
+            'message':{
+                'role': 'assistant',
+                'user': 0,
+                'content': otg.content.replace("\\n", "\n"),
+                'timestamp': datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+            },
+            'fb_ids':sender_id
+        })
 
 
-#         parts = process_text(otg.content)
-#         print(f"parts =>>>>>>> : {parts}")
-#         for part in parts:
-#             if is_valid_image_url(part):
-#                 request_body = {
-#                     "recipient": {
-#                         "id": sender_id
-#                     },
-#                     "message": {
-#                         "attachment": {
-#                             "type": "image",
-#                             "payload": {
-#                                 "url": part,
-#                                 "is_reusable": True
-#                             }
-#                         }
-#                     }
-#                 }
-#                 print(f"Imaging =>>>>>>>> {part}")
-#                 response = requests.post(API, json=request_body).json()
+        parts = process_text(otg.content)
+        print(f"parts =>>>>>>> : {parts}")
+        for part in parts:
+            if is_valid_image_url(part):
+                request_body = {
+                    "recipient": {
+                        "id": sender_id
+                    },
+                    "message": {
+                        "attachment": {
+                            "type": "image",
+                            "payload": {
+                                "url": part,
+                                "is_reusable": True
+                            }
+                        }
+                    }
+                }
+                print(f"Imaging =>>>>>>>> {part}")
+                response = requests.post(API, json=request_body).json()
 
-#             elif part not in ['-', ',', ''] and len(part) > 1:
-#                 request_body = {
-#                     "recipient": {
-#                         "id": sender_id
-#                     },
-#                     "message": {
-#                         "text": part
-#                     }
-#                 }
-#                 response = requests.post(API, json=request_body).json()
+            elif part not in ['-', ',', ''] and len(part) > 1:
+                request_body = {
+                    "recipient": {
+                        "id": sender_id
+                    },
+                    "message": {
+                        "text": part
+                    }
+                }
+                response = requests.post(API, json=request_body).json()
 
-#     return 'OK'
+    return 'OK'
 
 # =============================
 
@@ -745,38 +745,38 @@ def sending_line_assistant(data):
 
 # =============================
 
-# def sending_fb_assistant(data):
-#     setting = mongo.setting.find_one()
+def sending_fb_assistant(data):
+    setting = mongo.setting.find_one()
 
-#     API = "https://graph.facebook.com/v13.0/me/messages?access_token="+setting['facebook_token']
+    API = "https://graph.facebook.com/v13.0/me/messages?access_token="+setting['facebook_token']
 
-#     print(f'config : {setting} {data}')
-#     mongo.fbMessage.update_one({
-#         'fb_ids':data['sending_id']
-#     },
-#     {
-#         '$push': {
-#             "message": {
-#                 '$each': [{
-#                     'role': 'assistant',
-#                     'user': 0,
-#                     'content': data['message'],
-#                     'timestamp': datetime.datetime.now()
-#                 }]
-#             }
-#         }
-#     })
+    print(f'config : {setting} {data}')
+    mongo.fbMessage.update_one({
+        'fb_ids':data['sending_id']
+    },
+    {
+        '$push': {
+            "message": {
+                '$each': [{
+                    'role': 'assistant',
+                    'user': 0,
+                    'content': data['message'],
+                    'timestamp': datetime.datetime.now()
+                }]
+            }
+        }
+    })
 
-#     request_body = {
-#         "recipient": {
-#             "id": data['sending_id']
-#         },
-#         "message": {
-#             "text": data['message']
-#         }
-#     }
-#     response = requests.post(API, json=request_body).json()
-#     return 'OK'
+    request_body = {
+        "recipient": {
+            "id": data['sending_id']
+        },
+        "message": {
+            "text": data['message']
+        }
+    }
+    response = requests.post(API, json=request_body).json()
+    return 'OK'
 
 # =============================
 
@@ -843,13 +843,13 @@ def message_submit_initial(data):
 
 # =============================
 
-# def fbshortpollingMessage():
+def fbshortpollingMessage():
     
-#     tempMessage = mongo.fbTempMessage.find_one()
-#     if tempMessage:
-#         mongo.fbTempMessage.delete_one({"_id": tempMessage["_id"]})
+    tempMessage = mongo.fbTempMessage.find_one()
+    if tempMessage:
+        mongo.fbTempMessage.delete_one({"_id": tempMessage["_id"]})
 
-#     return dumps({"message": tempMessage}), 200
+    return dumps({"message": tempMessage}), 200
 
 def shortpollingMessage():
     
@@ -865,9 +865,20 @@ def resetLineMessage(data):
     mongo.tempMessage.delete_many({"line_ids": data["send_id"]})
     return 'OK', 200
 
-# def resetFBMessage(data):
-#     mongo.fbTempMessage.delete_many({"fb_ids": data["fb_ids"]})
-#     return 'OK', 200
+def resetFBMessage(data):
+    mongo.fbTempMessage.delete_many({"fb_ids": data["fb_ids"]})
+    return 'OK', 200
+
+def get_ollama_models():
+    try:
+        config = get_config()
+        domainname = config.get("domainname", "")
+        response = requests.get(f"{domainname}/api/tags")
+        response.raise_for_status()
+        return jsonify(response.json())
+    except requests.exceptions.RequestException as e:
+        logger.error(f"Error getting Ollama models: {e}")
+        return jsonify({"error": str(e)}), 500
 
 # =============================
 
