@@ -4,28 +4,62 @@ from flask_jwt_extended import (
     get_jwt_identity, unset_jwt_cookies, get_jwt
 )
 from datetime import timedelta
-from flask import jsonify
+from flask import jsonify, Flask, request
 from bson import ObjectId
 import logging
 from db import Connection
 
-mongo = Connection('otg_db')
+# === Flask setup ===
+app = Flask(__name__)
+app.config["JWT_SECRET_KEY"] = "your-secret-key"  # ⚠️ change to strong secret
+app.config["JWT_ACCESS_TOKEN_EXPIRES"] = timedelta(days=1)
 
+jwt = JWTManager(app)
+
+# === DB connection ===
+mongo = Connection('otg_db')
 blacklist = set()
 logger = logging.getLogger(__name__)
 
+# === Blacklist check ===
+@jwt.token_in_blocklist_loader
+def check_if_token_revoked(jwt_header, jwt_payload):
+    jti = jwt_payload["jti"]
+    return jti in blacklist
+
+
+# === Auth routes ===
+@app.route("/auth/login", methods=["POST"])
+def login_route():
+    data = request.get_json()
+    return login(data)
+
+
+@app.route("/auth/logout", methods=["POST"])
+@jwt_required()
+def logout_route():
+    jti = get_jwt()["jti"]
+    return logout(jti)
+
+
+@app.route("/auth/profile", methods=["GET"])
+@jwt_required()
+def profile_route():
+    identity = get_jwt_identity()
+    return profile(identity)
+
+
+# === Core functions ===
 def login(data):
     username = data.get("username")
     password = data.get("password")
     remember = data.get("remember", False)
 
-    print(f"user result: {username} {password} {remember}")
-
     user = mongo.accounts.find_one({"username": username})
     if user and check_password_hash(user["password"], password):
         expiration = timedelta(days=7) if remember else timedelta(days=1)
 
-        # ✅ Fix: use string id for identity (sub), extra info in additional_claims
+        # ✅ identity = string user_id, extra info in claims
         access_token = create_access_token(
             identity=str(user["_id"]),
             additional_claims={
@@ -42,19 +76,18 @@ def login(data):
 
     return jsonify({"message": "Invalid username or password"}), 401
 
+
 def logout(jti):
     blacklist.add(jti)
-    resp = jsonify({'logout': True})
+    resp = jsonify({"message": "Logout successful"})
     unset_jwt_cookies(resp)
-    response = jsonify({"message": "Logout successful"})
-    return response, 200
+    return resp, 200
+
 
 def profile(identity):
-    # ✅ identity is now just the user_id (string), not a dict
-    user_id = identity
+    user_id = identity  # identity = string user_id now
     user = mongo.accounts.find_one({'_id': ObjectId(user_id)})
 
-    logger.info(f"user result: {user}")
     if user:
         return jsonify({
             "username": user["username"],
@@ -62,3 +95,5 @@ def profile(identity):
         }), 200
 
     return jsonify({"message": "User not found"}), 400
+
+

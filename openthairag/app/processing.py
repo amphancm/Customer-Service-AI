@@ -139,7 +139,7 @@ If no context is provided, the tags will contain `"Empty"`.
 <database_context>[('Paracetamol 500mg',)]</database_context>
 """
 
-def compute_model(query, arr_history):
+def compute_model(query, arr_history, system_prompt=None, temperature=None):
     configs = get_config()
     extra_prompt = configs.get("system_prompt", "")
     isServer = configs.get("isServer", False)
@@ -266,7 +266,7 @@ def compute_model(query, arr_history):
         })    
     print("Configs ", configs)
     print("Prompt ", prompt)
-    OLLAMA_HOST = os.getenv("OLLAMA_HOST", "http://localhost:11434")
+    OLLAMA_HOST = "http://ollama:11434/api/chat"
     print("OLLAMA_HOST ", OLLAMA_HOST)
     if isServer:
         try:
