@@ -19,12 +19,12 @@ export const useAuthenticationStore = defineStore('authenticationStore', {
         console.log("Login API response:", data)
 
         if (response.ok && data.access_token) {
-          // ✅ store token and username
           localStorage.setItem('username', body.username)
           localStorage.setItem('token', data.access_token)
 
-          // redirect to home
           router.push({ path: '/' }).catch((err) => console.error(err))
+
+          return true
         } else {
           console.error('Login failed:', data.message)
         }
@@ -45,7 +45,6 @@ export const useAuthenticationStore = defineStore('authenticationStore', {
       } catch (error) {
         console.error('Logout error:', error)
       } finally {
-        // ✅ always clear client-side token
         localStorage.removeItem('username')
         localStorage.removeItem('token')
         router.push({ path: '/login' }).catch((err) => console.error(err))

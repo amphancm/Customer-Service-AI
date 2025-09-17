@@ -11,7 +11,7 @@ from db import Connection
 
 # === Flask setup ===
 app = Flask(__name__)
-app.config["JWT_SECRET_KEY"] = "your-secret-key"  # ⚠️ change to strong secret
+app.config["JWT_SECRET_KEY"] = "your-secret-key"   
 app.config["JWT_ACCESS_TOKEN_EXPIRES"] = timedelta(days=1)
 
 jwt = JWTManager(app)
@@ -80,7 +80,6 @@ def login(data):
 def logout(jti):
     blacklist.add(jti)
     resp = jsonify({"message": "Logout successful"})
-    unset_jwt_cookies(resp)
     return resp, 200
 
 

@@ -128,19 +128,17 @@ onMounted(() => {
 });
 
 const handleLogin = async () => {
-  await authenticationStore.login({
+  const loggedIn = await authenticationStore.login({
     username: username.value,
     password: password.value,
     remember: remember.value,
   });
 
-  const token = ref(localStorage.getItem("token"));
-  if (token.value) {
+  if (loggedIn) {
     await authenticationStore.getProfile();
     router.push({ path: "/" }).catch((err) => console.error(err));
   } else {
-    console.error("Token is missing in localStorage.");
-    router.push({ path: "/login" }).catch((err) => console.error(err));
+    console.error("Login failed.");
   }
 };
 </script>
