@@ -2,7 +2,7 @@ flask
 flask-cors
 pymilvus==2.4.7
 transformers
-torch
+#torch
 scikit-learn
 gunicorn
 numpy
