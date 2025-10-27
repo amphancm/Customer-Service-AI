@@ -20,11 +20,7 @@ services:
           echo "Waiting for Ollama server..."; sleep 1; \
         done && \
         echo "Ollama server is up. Pulling models..." && \
-        ollama pull tinyllama:latest && \
-        ollama pull gemma2:2b && \
         ollama pull llama3:8b && \
-        ollama pull gemma:7b && \
-        ollama pull mistral:7b && \
         echo "Models pulled successfully. Tailing logs..." && \
         tail -f /dev/null
 
